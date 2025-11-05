@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Login almox constarco</title>
+    
+</head>
+<body>
+    <div class="container">
+     <div class="login-container">
+      <div class="login-box">
+       <h1>controle de almox constarco</h1>
+        <h2>login</h2>
+
+          <form id="login-form">
+         <input type="text" placeholder="usuario"required>
+        <input type="password" placeholder="senha" required>
+      <button type="button" onclick="verificarLogin()">entrar no sistema</button>
+      <button type="button" onclick="irparacadastro()">não tem uma conta?</button>
+      <script> function irparacadastro(){
+        window.location.href='../cadastro/index.html'
+       }
+       </script>
+         
+     
+      </form>  
+     </div>
+    </div>
+   </div>
+  <div class="particles" id="particles"></div>
+
+<script>
+   
+   //incio sistema de login
+   function verificarLogin(){
+
+      const usuario = document.querySelector('input[type="text"]').value;
+       const senha = document.querySelector('input[type="password"]').value;
+
+        console.log('Usuário',usuario, 'Senha', senha);
+
+         if(usuario === 'daniel' && senha ==='1234'){
+           
+          window.location.href = '../sistema principal/index.html';
+        
+         } else {
+
+      alert('usuario ou senha incorretos!');
+   }
+ };
+ //fim sistema de login
+    
+    // Efeito de partículas - opcional
+    function createParticles() {
+        const particles = document.getElementById('particles');
+        if (particles) {
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (3 + Math.random() * 3) + 's';
+                particles.appendChild(particle);
+            }
+        }
+    }
+    createParticles();
+</script>
+</body>
+</html>

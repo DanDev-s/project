@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="../assets/js/auth.js"></script>
+    <title>Seu novo cadastro</title>
+</head>
+<body>
+    <div class="container">
+     <div class="cadastro-container">
+      <div class="cadastro-box">
+          <h2>cadastro</h2>
+
+          <input type="text"placeholder="Nome"required>
+            <input type="email"placeholder="Email"required>
+             <input type="password"placeholder="Senha"required>
+             <input type="password"placeholder="Confirmar Senha"required>
+            <button type="button" onclick="verificarcadastro()">criar conta</button>
+                  
+</div> 
+</div>
+</div>
+
+
+<script>src="../asstes/js/auth.js"></script>
+
+<script>
+    
+
+function verificarcadastro(){
+    const nome = document.querySelector('input[placeholder="Nome"]').value;
+   const email = document.querySelector('input[placeholder="Nome"]').value;
+   const senha = document.querySelector('input[placeholder="Nome"]').value;
+   const confirmarsenha = document.querySelector('input[placeholder="Nome"]').value; 
+   
+if(senha!== confirmarsenha){
+    alert('erro: as senhas não coincidem!');
+    return;
+}
+
+const resultado = userManager.cadastrarUsuario(nome,email,senha);
+
+if(resultado.sucesso){
+    alert('cadastro inserido com sucesso');
+    window.location.href = '../login/index.html'
+}
+else{
+    alert('erro'+ resultado.errado);
+}
+}
+
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - Usuários</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🧑‍💼 Painel Administrativo</h1>
+        
+        <div class="stats">
+            <h3>📊 Estatísticas</h3>
+            <p>Total de usuários: <strong id="total-usuarios">0</strong></p>
+            <p>Último cadastro: <strong id="ultimo-cadastro">-</strong></p>
+        </div>
+
+        <h3>👥 Usuários Cadastrados</h3>
+        <div id="lista-usuarios">
+            <!-- Aqui vão aparecer os usuários -->
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="window.location.href='../login/index.html'">↩️ Voltar ao Login</button>
+            <button onclick="window.location.href='../sistema principal/index.html'">🏠 Ir para o Sistema</button>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script>
+        function formatarData(dataISO) {
+            return new Date(dataISO).toLocaleDateString('pt-BR') + ' ' + 
+                   new Date(dataISO).toLocaleTimeString('pt-BR');
+        }
+
+        // ✅ FUNÇÃO PARA EXCLUIR USUÁRIO
+        function excluirUsuario(id) {
+            if (confirm('Tem certeza que deseja excluir este usuário?')) {
+                const resultado = userManager.excluirUsuario(id);
+                if (resultado.sucesso) {
+                    alert(resultado.mensagem);
+                    carregarUsuarios(); // Atualiza a lista
+                } else {
+                    alert('Erro: ' + resultado.erro);
+                }
+            }
+        }
+
+        // ✅ FUNÇÃO PARA CARREGAR USUÁRIOS
+        function carregarUsuarios() {
+            userManager.atualizarDados();
+
+            const lista = document.getElementById('lista-usuarios');
+            const total = document.getElementById('total-usuarios');
+            const ultimo = document.getElementById('ultimo-cadastro');
+            
+            console.log('usuarios carregado:', userManager.users);
+            
+            // Atualizar estatísticas
+            total.textContent = userManager.users.length;
+            
+            if (userManager.users.length > 0) {
+                const ultimoUsuario = userManager.users[userManager.users.length - 1];
+                ultimo.textContent = `${ultimoUsuario.nome} - ${formatarData(ultimoUsuario.dataCadastro)}`;
+            }
+            
+            // Limpar lista
+            lista.innerHTML = '';
+            
+            // Mostrar usuários
+            userManager.users.forEach(usuario => {
+                lista.innerHTML += `
+                    <div class="usuario-card">
+                        <strong>👤 ${usuario.nome}</strong><br>
+                        📧 Email: ${usuario.email}<br>
+                        🆔 ID: ${usuario.id}<br>
+                        📅 Cadastrado em: ${formatarData(usuario.dataCadastro)}
+                        <button onclick="excluirUsuario(${usuario.id})" class="btn-excluir">
+                            🗑️ Excluir
+                        </button>
+                    </div>
+                `;
+            });
+            
+            // Se não há usuários
+            if (userManager.users.length === 0) {
+                lista.innerHTML = '<p class="empty-state">Nenhum usuário cadastrado ainda.</p>';
+            }
+        }
+        
+        // Carregar usuários quando a página abrir
+        carregarUsuarios();
+    </script>
+</body>
+</html>

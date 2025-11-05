@@ -1,0 +1,81 @@
+class MaterialManager {
+    constructor() {
+        this.materiais = this.carregarMateriais();
+    }
+
+    // ✅ CORRETO: Só carrega dados do localStorage
+    carregarMateriais() {
+        const materiaisSalvos = localStorage.getItem('materiais');
+        return materiaisSalvos ? JSON.parse(materiaisSalvos) : [];
+    }
+
+    salvarMateriais() {
+        localStorage.setItem('materiais', JSON.stringify(this.materiais));
+    }
+
+    // ✅ CORRETO: Nome consistente e salva após apagar
+    apagarMaterial(id) {
+        const index = this.materiais.findIndex(material => material.id === id);
+        
+        if (index !== -1) {
+            this.materiais.splice(index, 1);
+            this.salvarMateriais(); // ✅ IMPORTANTE: Salvar mudanças
+            return { sucesso: true, mensagem: 'Material removido com sucesso!' };
+        }
+        return { sucesso: false, mensagem: 'Material não encontrado' };
+    }
+
+    codigoExiste(codigo) {
+        return this.materiais.some(material => material.codigo === codigo);
+    }
+    
+    cadastrarMaterial(nome, codigo, quantidade, categoria) {
+        if (this.codigoExiste(codigo)) {
+            return { sucesso: false, erro: 'Código já cadastrado' };
+        }
+        
+        const novoMaterial = {
+            id: Date.now(),
+            nome: nome,
+            codigo: codigo,
+            quantidade: parseInt(quantidade),
+            categoria: categoria,
+            dataCadastro: new Date().toISOString()
+        };
+        
+        this.materiais.push(novoMaterial);
+        this.salvarMateriais();
+        return { sucesso: true };
+    }
+    
+    listarMateriais() {
+        return this.materiais;
+    }
+    
+    entradaMaterial(id, quantidade) {
+        const material = this.materiais.find(m => m.id === id);
+        if (material) {
+            material.quantidade += parseInt(quantidade);
+            this.salvarMateriais();
+            return { sucesso: true };
+        }
+        return { sucesso: false, erro: 'Material não encontrado' };
+    }
+    
+    saidaMaterial(id, quantidade) {
+        const material = this.materiais.find(m => m.id === id);
+        if (material) {
+            if (material.quantidade >= parseInt(quantidade)) {
+                material.quantidade -= parseInt(quantidade);
+                this.salvarMateriais();
+                return { sucesso: true };
+            } else {
+                return { sucesso: false, erro: 'Quantidade insuficiente em estoque' };
+            }
+        }
+        return { sucesso: false, erro: 'Material não encontrado' };
+    }
+}
+
+// Instância global
+const materialManager = new MaterialManager();

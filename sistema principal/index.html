@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Controle almox</title>
+</head>
+<body>
+    <section id="cadastro">
+        <h2>📦 Cadastro de Materiais</h2>
+        <form id="form-cadastro">
+            <input type="text" id="nome-material" placeholder="Nome do material" required>
+            <input type="text" id="codigo-material" placeholder="Código do material" required>
+            <input type="number" id="quantidade-material" placeholder="Quantidade" required>
+            <input type="text" id="categoria-material" placeholder="Categoria" required>
+            <button type="button" onclick="cadastrarMaterial()">✅ Cadastrar</button> 
+        </form>
+    </section>
+
+    <section id="estoque">
+        <h2>📊 Estoque Atual</h2>
+        <div id="lista-materiais">
+            <p>Carregando materiais...</p>
+        </div>
+    </section>
+
+    <section id="controle">
+        <h2>🔄 Controle</h2>
+        
+        <div class="movimentacao">
+            <h3>📥 Entrada</h3>
+            <input type="text" id="entrada-nome" placeholder="Nome do material">
+            <input type="number" id="entrada-quantidade" placeholder="Quantidade">
+            <button onclick="entradaDeMateriais()">➕ Entrada</button>
+        </div>
+
+        <div class="movimentacao">
+            <h3>📤 Saída</h3>
+            <input type="text" id="saida-nome" placeholder="Nome do material">
+            <input type="number" id="saida-quantidade" placeholder="Quantidade">
+            <button onclick="saidaDeMateriais()">➖ Saída</button>
+        </div>
+    </section>
+
+    <!-- ✅ CORREÇÃO: CAMINHO CORRETO -->
+    <script src="../assets/js/materiais.json"></script>
+    
+    <script>
+        // ✅ VERIFICA SE CARREGOU
+        function verificarCarregamento() {
+            console.log('🔍 Verificando materialManager...');
+            console.log('Tipo:', typeof materialManager);
+            console.log('Valor:', materialManager);
+            
+            if (typeof materialManager === 'undefined') {
+                console.error('❌ materialManager NÃO carregou!');
+                alert('Erro: Sistema de materiais não carregou. Verifique o console.');
+                return false;
+            }
+            
+            console.log('✅ materialManager carregado com sucesso!');
+            console.log('Materiais no sistema:', materialManager.listarMateriais());
+            return true;
+        }
+
+        // ✅ FUNÇÃO PARA CADASTRAR MATERIAL
+        function cadastrarMaterial() {
+            if (!verificarCarregamento()) return;
+
+            const nome = document.getElementById('nome-material').value;
+            const codigo = document.getElementById('codigo-material').value;
+            const quantidade = document.getElementById('quantidade-material').value;
+            const categoria = document.getElementById('categoria-material').value;
+
+            if (!nome || !codigo || !quantidade || !categoria) {
+                alert('❌ Preencha todos os campos!');
+                return;
+            }
+
+            console.log('📝 Tentando cadastrar:', { nome, codigo, quantidade, categoria });
+
+            const resultado = materialManager.cadastrarMaterial(nome, codigo, quantidade, categoria);
+
+            if (resultado.sucesso) {
+                alert('✅ Material cadastrado com sucesso!');
+                limparFormularioCadastro();
+                carregarMateriais();
+            } else {
+                alert('❌ Erro: ' + resultado.erro);
+            }
+        }
+
+        // ✅ FUNÇÃO PARA ENTRADA DE MATERIAIS
+        function entradaDeMateriais() {
+            if (!verificarCarregamento()) return;
+
+            const nome = document.getElementById('entrada-nome').value;
+            const quantidade = document.getElementById('entrada-quantidade').value;
+
+            if (!nome || !quantidade) {
+                alert('❌ Preencha todos os campos!');
+                return;
+            }
+
+            // ✅ PRECISAMOS DO MÉTODO buscarMaterialPorNome - VAMOS ADICIONAR
+            const material = materialManager.materiais.find(m => 
+                m.nome.toLowerCase().includes(nome.toLowerCase())
+            );
+            
+            if (!material) {
+                alert('❌ Material não encontrado!');
+                return;
+            }
+
+            const resultado = materialManager.entradaMaterial(material.id, quantidade);
+            
+            if (resultado.sucesso) {
+                alert('✅ Entrada registrada com sucesso!');
+                limparFormularioEntrada();
+                carregarMateriais();
+            } else {
+                alert('❌ Erro: ' + resultado.erro);
+            }
+        }
+
+        // ✅ FUNÇÃO PARA SAÍDA DE MATERIAIS
+        function saidaDeMateriais() {
+            if (!verificarCarregamento()) return;
+
+            const nome = document.getElementById('saida-nome').value;
+            const quantidade = document.getElementById('saida-quantidade').value;
+
+            if (!nome || !quantidade) {
+                alert('❌ Preencha todos os campos!');
+                return;
+            }
+
+            const material = materialManager.materiais.find(m => 
+                m.nome.toLowerCase().includes(nome.toLowerCase())
+            );
+            
+            if (!material) {
+                alert('❌ Material não encontrado!');
+                return;
+            }
+
+            const resultado = materialManager.saidaMaterial(material.id, quantidade);
+            
+            if (resultado.sucesso) {
+                alert('✅ Saída registrada com sucesso!');
+                limparFormularioSaida();
+                carregarMateriais();
+            } else {
+                alert('❌ Erro: ' + resultado.erro);
+            }
+        }
+
+        // ✅ FUNÇÃO PARA CARREGAR MATERIAIS NA TELA
+        function carregarMateriais() {
+            if (!verificarCarregamento()) return;
+
+            const lista = document.getElementById('lista-materiais');
+            const materiais = materialManager.listarMateriais();
+            
+            console.log('📦 Materiais para exibir:', materiais);
+
+            if (materiais.length === 0) {
+                lista.innerHTML = '<p>Nenhum material cadastrado.</p>';
+                return;
+            }
+
+            let html = '';
+            materiais.forEach(material => {
+                html += `
+                    <div class="material-item">
+                        <strong>${material.nome}</strong><br>
+                        Código: ${material.codigo}<br>
+                        Quantidade: <strong>${material.quantidade}</strong><br>
+                        Categoria: ${material.categoria}<br>
+                    <button class="btn-apagar" onclick="apagarMaterial(${material.id})">
+                        🗑️ Apagar
+                    </button>
+                    </div>
+                `;
+            });
+            lista.innerHTML = html;
+        }
+        
+
+        function apagarMaterial(id){
+        console.log('tentando apagar material id:',id);
+        const material = materialManager.materiais.find(m => m.id === id);
+    console.log('📦 Material encontrado:', material);
+    
+    if (!material) {
+        alert('❌ Material não encontrado!');
+        return;
+    }
+    
+    if (confirm(`Tem certeza que deseja apagar "${material.nome}"?`)) {
+        console.log('✅ Confirmação recebida, apagando...');
+        const resultado = materialManager.apagarMaterial(id);
+        console.log('📝 Resultado:', resultado);
+        
+        if (resultado.sucesso) {
+            alert(resultado.mensagem);
+            carregarMateriais();
+        } else {
+            alert('❌ Erro: ' + resultado.mensagem);
+        }
+    } else {
+        console.log('❌ Apagar cancelado pelo usuário');
+    }
+}
+        // ✅ FUNÇÕES PARA LIMPAR FORMULÁRIOS
+        function limparFormularioCadastro() {
+            document.getElementById('nome-material').value = '';
+            document.getElementById('codigo-material').value = '';
+            document.getElementById('quantidade-material').value = '';
+            document.getElementById('categoria-material').value = '';
+        }
+
+        function limparFormularioEntrada() {
+            document.getElementById('entrada-nome').value = '';
+            document.getElementById('entrada-quantidade').value = '';
+        }
+
+        function limparFormularioSaida() {
+            document.getElementById('saida-nome').value = '';
+            document.getElementById('saida-quantidade').value = '';
+        }
+
+        // ✅ INICIALIZAR AO CARREGAR A PÁGINA
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Página carregada, iniciando sistema...');
+            setTimeout(function() {
+                verificarCarregamento();
+                carregarMateriais();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

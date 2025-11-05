@@ -1,0 +1,3 @@
+function salvarUsuarios(usuarios){
+    localStorege.setitem('usuarios', JSON.stringify(usuarios));
+}
